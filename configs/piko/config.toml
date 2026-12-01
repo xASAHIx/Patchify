@@ -5,6 +5,14 @@ changelog-keywords = ["Twitter"]
 [X.patches]
 "github:crimera/piko" = { version = "dev" }
 
+[Twitter]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/x-corp/twitter"
+changelog-keywords = ["Twitter"]
+version = "12.19.1-release.0"
+
+[Twitter.patches]
+"github:crimera/piko" = { version = "dev", include = ["Bring back twitter"] }
+
 [Instagram]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/instagram/instagram-instagram"
 changelog-keywords = ["Instagram"]

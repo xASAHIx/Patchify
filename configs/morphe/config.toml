@@ -34,3 +34,12 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/gboard/"
 
 [Google-Keyboard.patches]
 "github:jasonwu1994/Gboard-patches" = []
+
+[GitHub]
+brand = "Stylus"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/github/github-2/"
+exclusive-patches = true
+
+[Github.patches]
+"github:ch3thanhs/stylus" = { version = "latest", include = ["Force system font (including monospace)"]
+"github:MorpheApp/morphe-patches" = []

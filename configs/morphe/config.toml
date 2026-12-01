@@ -41,5 +41,5 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/github/github-2/"
 exclusive-patches = true
 
 [Github.patches]
-"github:ch3thanhs/stylus" = { version = "latest", include = ["Force system font (including monospace)"]
+"github:ch3thanhs/stylus" = { version = "latest", include = ["Force system font (including monospace)"] }
 "github:MorpheApp/morphe-patches" = []

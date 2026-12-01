@@ -26,7 +26,7 @@ brand = "Akash-Sriram"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/photos/"
 
 [Google-Photos.patches]
-"github:Akash-Sriram/morphe-google-photos" = { version = "latest", include = ["Custom Morphe branding"] }
+"github:Akash-Sriram/morphe-google-photos" = { version = "dev", include = ["Custom branding"] }
 
 [Google-Keyboard]
 brand = "JasonWu"

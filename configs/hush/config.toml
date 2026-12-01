@@ -2,7 +2,7 @@
 apkmirror-dlurl = "https://www.apkmirror.com/apk/facebook-2/facebook/"
 
 [Facebook.patches]
-"github:SysAdminDoc/HushFacebook" = { version = "latest", include = ["GmsCore support","Disable Play Store updates", "AMOLED black theme"] }
+"github:SysAdminDoc/HushFacebook" = { version = "latest", include = ["AMOLED black theme"] }
 
 [Instagram]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/instagram/instagram-instagram"
@@ -14,13 +14,13 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/instagram/instagram-instagram"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/facebook-2/messenger/"
 
 [Messenger.patches]
-"github:SysAdminDoc/HushMessenger" = { version = "latest", include = ["GmsCore support", "Spoof package version"] }
+"github:SysAdminDoc/HushMessenger" = { version = "latest", include = ["Spoof package version"] }
 
 [Pinterest]
 apkmirror-dlurl = "https://www.apkmirror.com/apk/pinterest/pinterest-one-destination-for-a-world-of-inspiration/"
 
 [Pinterest.patches]
-"github:SysAdminDoc/HushPinterest" = { version = "latest", include = ["GmsCore support", "Spoof signature for Google sign-in"] }
+"github:SysAdminDoc/HushPinterest" = { version = "latest", include = ["Spoof signature for Google sign-in"] }
 "github:MorpheApp/morphe-patches" = []
 
 [Threads]

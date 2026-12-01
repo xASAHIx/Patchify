@@ -35,7 +35,7 @@ apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/gboard/"
 [Google-Keyboard.patches]
 "github:jasonwu1994/Gboard-patches" = []
 
-[GitHub]
+[Github]
 brand = "Stylus"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/github/github-2/"
 exclusive-patches = true

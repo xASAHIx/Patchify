@@ -1,7 +1,7 @@
 # ---------------------------------------------------------
 # Copyright (C) 2026 krvstek (Original Author)
 # Copyright (C) 2026 The uni-apks Contributors (Modifications)
-# 
+#
 # DO NOT REMOVE OR ALTER THIS COPYRIGHT HEADER.
 # This file is part of uni-apks.
 # Canonical source: https://github.com/krvstek/uni-apks
@@ -16,13 +16,13 @@ import argparse
 import json
 import os
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from src.core.config import CONFIG_PATH, AppEntry, discover_brand_configs, load_global_config, load_toml, parse_app_entries
 from src.core.logger import IS_GITHUB, abort, epr
 from src.core.network import NetworkManager, ResourceNotFoundError
-from src.core.prebuilts import get_highest_ver, ver_key
+from src.core.prebuilts import fetch_patches_manifest, get_highest_ver, ver_key
 
 _APK_ASSET_RE = re.compile(r"^([a-z0-9\-]+)-v(.+?)(?:-(?:all|arm64-v8a|armeabi-v7a|x86_64|x86))?\.apk$", re.IGNORECASE)
 
@@ -31,16 +31,39 @@ def _require_ci(script: str) -> None:
     if not IS_GITHUB:
         abort(f"'{script}' is only available in GitHub Actions")
 
+def _parse_iso_utc(ts: str) -> datetime:
+    dt = datetime.fromisoformat(ts)
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
+
 def _fetch_latest_release(source: str, net: NetworkManager, version: str = "latest") -> tuple[str, str]:
     scheme, _, clean_src = source.partition(":")
+    if scheme == "json":
+        manifest = json.loads(net.get(clean_src.strip()))
+        return str(manifest.get("description") or ""), str(manifest.get("created_at") or "").strip()
+
+    if manifest := fetch_patches_manifest(source, version, net):
+        created_at = str(manifest.get("created_at") or "").strip()
+        if created_at:
+            return str(manifest.get("description") or ""), created_at
+
     upstream_rel: dict[str, Any]
     if scheme == "gitlab":
         project = clean_src.replace("/", "%2F")
         upstream_rel = json.loads(net.get(f"https://gitlab.com/api/v4/projects/{project}/releases/permalink/latest"))
         changelog_text = str(upstream_rel.get("description") or "")
         upstream_date = str(upstream_rel.get("released_at") or "")
+    elif scheme == "codeberg":
+        cb_headers = {"Accept": "application/json"}
+        if version == "dev":
+            raw_releases: list[dict[str, Any]] = json.loads(net.get(f"https://codeberg.org/api/v1/repos/{clean_src}/releases?limit=50", headers=cb_headers))
+            releases = [r for r in raw_releases if isinstance(r, dict) and not r.get("draft")]
+            upstream_rel = releases[0] if releases else {}
+        else:
+            upstream_rel = json.loads(net.get(f"https://codeberg.org/api/v1/repos/{clean_src}/releases/latest", headers=cb_headers))
+        changelog_text = str(upstream_rel.get("body") or "")
+        upstream_date = str(upstream_rel.get("published_at") or upstream_rel.get("created_at") or "")
     elif version == "dev":
-        releases: list[dict[str, Any]] = json.loads(net.get(f"https://api.github.com/repos/{clean_src}/releases?per_page=1", headers=net.gh_headers))
+        releases = json.loads(net.get(f"https://api.github.com/repos/{clean_src}/releases?per_page=1", headers=net.gh_headers))
         upstream_rel = releases[0] if releases else {}
         changelog_text = str(upstream_rel.get("body") or "")
         upstream_date = str(upstream_rel.get("published_at") or "")
@@ -151,7 +174,7 @@ def get_matrix(source: str) -> None:
                 try:
                     changelog_text, upstream_date = _fetch_latest_release(patches_source, net, version=version)
                     if our_date and upstream_date:
-                        patches_updated = datetime.fromisoformat(upstream_date) > datetime.fromisoformat(our_date)
+                        patches_updated = _parse_iso_utc(upstream_date) > _parse_iso_utc(our_date)
                 except Exception as exc:
                     epr(f"Failed to fetch changelog for '{patches_source}': {exc}")
 
@@ -234,7 +257,7 @@ def check_builds_needed(force_all: bool = False) -> None:
                 brands_to_build.append(brand)
                 continue
 
-            patches_updated = (not our_date) or (bool(upstream_date) and datetime.fromisoformat(upstream_date) > datetime.fromisoformat(our_date))
+            patches_updated = (not our_date) or (bool(upstream_date) and _parse_iso_utc(upstream_date) > _parse_iso_utc(our_date))
             if patches_updated:
                 changelog_lower = changelog_text.lower()
                 has_apps = False

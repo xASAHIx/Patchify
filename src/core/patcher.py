@@ -1,7 +1,7 @@
 # ---------------------------------------------------------
 # Copyright (C) 2026 krvstek (Original Author)
 # Copyright (C) 2026 The uni-apks Contributors (Modifications)
-# 
+#
 # DO NOT REMOVE OR ALTER THIS COPYRIGHT HEADER.
 # This file is part of uni-apks.
 # Canonical source: https://github.com/krvstek/uni-apks
@@ -23,6 +23,9 @@ from src.core.logger import pr, wpr
 from src.core.prebuilts import get_highest_ver
 
 _SECRET_PATTERNS: re.Pattern[str] = re.compile(r"(keystore-password=|keystore-entry-password=)\S+")
+_DEFAULT_KEYSTORE: Path = Path("uni-apks.keystore")
+_DEFAULT_KEYSTORE_ALIAS: str = "uni-apks"
+_DEFAULT_KEYSTORE_PASS: str = "uni-apks"
 _ARCH_MAP: dict[str, str] = {
     "arm64-v8a": "ARM64_V8A", "armeabi-v7a": "ARMEABI_V7A", 
     "x86": "X86", "x86_64": "X86_64"
@@ -44,7 +47,7 @@ def _run_java(*args: str | Path, capture: bool = True, timeout: int = 600) -> st
     return combined
 
 def _parse_patch_block(output: str, patch_name: str, pkg_name: str) -> list[str]:
-    pattern = rf"Name:\s*{re.escape(patch_name)}\n.*?Package name:\s*{re.escape(pkg_name)}\s*\n\s*Compatible versions:\s*\n(.*?)(?:\n\s*Package name:|\n\s*Version codes:|\n\n|\Z)"
+    pattern = rf"Name:\s*{re.escape(patch_name)}\n.*?Package name:\s*{re.escape(pkg_name)}\s*\n(?:\s*Form factor:[^\n]*\n)?\s*Compatible versions:\s*\n(.*?)(?:\n\s*Package name:|\n\s*Version codes:|\n\n|\Z)"
     if m := re.search(pattern, output, re.DOTALL | re.IGNORECASE):
         return [v.strip() for v in m.group(1).splitlines() if v.strip()]
     return []
@@ -123,6 +126,14 @@ class PatcherCLI:
         return (highest, _extract_version_code(versions_output, highest, arch)) if highest else None
 
     @staticmethod
+    def get_form_factor(list_patches_output: str, pkg_name: str) -> str | None:
+        found = {(m.group(1) or "").strip() for m in re.finditer(rf"Package name:\s*{re.escape(pkg_name)}[ \t]*\n(?:[ \t]*Form factor:[ \t]*(.+)\n)?", list_patches_output)}
+        if len(found) > 1:
+            wpr(f"Patches declare '{pkg_name}' for several form factors ({', '.join(sorted(f or 'Phone' for f in found))}), using phone defaults")
+            return None
+        return next(iter(found), "") or None
+
+    @staticmethod
     def resolve_auto_patches(list_patches_output: str) -> tuple[str, str]:
         microg_patch = psu_patch = ""
         for line in list_patches_output.splitlines():
@@ -161,11 +172,14 @@ class PatcherCLI:
 
     def patch(self, stock_apk: Path, output_apk: Path, patch_args: list[str]) -> None:
         base_cmd = ["-jar", self.cli_jar, "patch", stock_apk, "-o", output_apk]
-        ks_args: list[str] = []
-        if self.ks_path and (ks_pass := os.getenv("KEYSTORE_PASS")) and (ks_alias := os.getenv("KEYSTORE_ALIAS")):
-            ks_args = [f"--keystore={self.ks_path}", f"--keystore-entry-password={ks_pass}", f"--keystore-password={ks_pass}", f"--signer={ks_alias}", f"--keystore-entry-alias={ks_alias}"]
-        elif Path("morphe.keystore").exists():
-            ks_args = ["--keystore=morphe.keystore"]
+        ks_file: Path | None = None
+        ks_pass = ks_alias = ""
+        if self.ks_path and (env_pass := os.getenv("KEYSTORE_PASS")) and (env_alias := os.getenv("KEYSTORE_ALIAS")):
+            ks_file, ks_pass, ks_alias = self.ks_path, env_pass, env_alias
+        elif _DEFAULT_KEYSTORE.exists():
+            ks_file, ks_pass, ks_alias = _DEFAULT_KEYSTORE, _DEFAULT_KEYSTORE_PASS, _DEFAULT_KEYSTORE_ALIAS
+
+        ks_args = [f"--keystore={ks_file}", f"--keystore-entry-password={ks_pass}", f"--keystore-password={ks_pass}", f"--signer={ks_alias}", f"--keystore-entry-alias={ks_alias}"] if ks_file else []
 
         pr(" ".join(_redact_args(["java", *base_cmd, *ks_args, *patch_args])))
         try:

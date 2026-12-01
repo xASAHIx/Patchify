@@ -1,6 +1,6 @@
 # ---------------------------------------------------------
 # Copyright (C) 2026 krvstek
-# 
+#
 # DO NOT REMOVE OR ALTER THIS COPYRIGHT HEADER.
 # This file is part of uni-apks.
 # Canonical source: https://github.com/krvstek/uni-apks
@@ -32,8 +32,8 @@ def _parse_log_file(log: Path, green_lines: list[str], collected: list[str]) -> 
         elif line.startswith("> ⚙️ » CLI:"):
             collected.append(f"{line}  ")
         elif line.startswith("> ⚙️ » Patches:"):
-            next_line = lines[i + 1] if i + 1 < len(lines) else ""
-            collected.append(f"{line}  \n{next_line}  ")
+            next_line = lines[i + 1] if i + 1 < len(lines) and lines[i + 1].startswith("[🔗") else ""
+            collected.append(f"{line}  \n{next_line}  " if next_line else f"{line}  ")
     return microg_line
 
 def combine_logs(logs_dir: Path | str = "logs") -> None:

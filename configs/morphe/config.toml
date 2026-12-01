@@ -1,5 +1,4 @@
 [YouTube]
-enabled = true
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 version = "exp"
 patcher-args = "-e 'Custom branding' -OcustomName='YouTube' -OappIcon='original'"
@@ -8,7 +7,6 @@ patcher-args = "-e 'Custom branding' -OcustomName='YouTube' -OappIcon='original'
 "github:MorpheApp/morphe-patches" = { version = "latest", exclude = ["Disable play store updates"] }
 
 [YouTube-Music]
-enabled = true
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube-music"
 version = "exp"
 patcher-args = "-e 'Custom branding' -OcustomName='YouTube Music' -OappIcon='original'"
@@ -17,9 +15,22 @@ patcher-args = "-e 'Custom branding' -OcustomName='YouTube Music' -OappIcon='ori
 "github:MorpheApp/morphe-patches" = { version = "latest", exclude = ["Disable play store updates"] }
 
 [Reddit]
-enabled = true
 apkmirror-dlurl = "https://www.apkmirror.com/apk/redditinc/reddit"
 version = "exp"
 
 [Reddit.patches]
 "github:MorpheApp/morphe-patches" = []
+
+[Google-Photos]
+brand = "Akash-Sriram"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/photos/"
+
+[Google-Photos.patches]
+"github:Akash-Sriram/morphe-google-photos" = { version = "latest", include = ["Custom Morphe branding"] }
+
+[Google-Keyboard]
+brand = "JasonWu"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/gboard/"
+
+[Google-Keyboard.patches]
+"github:jasonwu1994/Gboard-patches" = []

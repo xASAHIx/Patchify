@@ -1,0 +1,30 @@
+[Facebook]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/facebook-2/facebook/"
+
+[Facebook.patches]
+"github:SysAdminDoc/HushFacebook" = { version = "latest", include = ["GmsCore support","Disable Play Store updates", "AMOLED black theme"] }
+
+[Instagram]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/instagram/instagram-instagram"
+
+[Instagram.patches]
+"github:SysAdminDoc/HushGram" = { version = "latest", include = ["Install next to Instagram", "Pure black dark mode", "View DM photos and videos anonymously"] }
+
+[Messenger]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/facebook-2/messenger/"
+
+[Messenger.patches]
+"github:SysAdminDoc/HushMessenger" = { version = "latest", include = ["GmsCore support", "Spoof package version"] }
+
+[Pinterest]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/pinterest/pinterest-one-destination-for-a-world-of-inspiration/"
+
+[Pinterest.patches]
+"github:SysAdminDoc/HushPinterest" = { version = "latest", include = ["GmsCore support", "Spoof signature for Google sign-in"] }
+"github:MorpheApp/morphe-patches" = []
+
+[Threads]
+apkmirror-dlurl = "https://www.apkmirror.com/apk/instagram/threads-an-instagram-app/"
+
+[Threads.patches]
+"github:SysAdminDoc/HushThreads" = { version= "latest", include = ["Change version code"] }

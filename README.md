@@ -71,7 +71,9 @@ Thank you [nvbangg](https://github.com/nvbangg) for your upstream sync workflow.
 
 ## ℹ️ About
 This repository is solely maintained by me.
+
 You can request to add new apps :)
+**[Request new app.](https://github.com/xASAHIx/Patchify/issues/new?template=request_app.yml)**
 
 ## ⚠️ Disclaimer
 This project is not affiliated with Morphe or any other patch or tool creators mentioned here, and is intended for educational & personal use only.

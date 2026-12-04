@@ -1,19 +1,42 @@
----
-
 name: New App Request
-about: Request support for a new application in Patchify
+description: Request support for a new application in Patchify
 title: "[APP REQUEST] "
-labels: Request
-assignees: ''
+labels: ["Request"]
+assignees: []
 
-App Name
+body:
 
-<!-- Enter the application name -->App Link
+- type: input
+  id: app_name
+  attributes:
+  label: App Name
+  placeholder: Enter application name
+  validations:
+  required: true
 
-<!-- Play Store, GitHub, APKMirror, or any other source link -->Patch Source
+- type: input
+  id: app_link
+  attributes:
+  label: App Link
+  description: Play Store, GitHub, APKMirror, or any other source link.
+  placeholder: https://
+  validations:
+  required: true
 
-<!-- Provide the link to the patch bundle you want to apply -->Additional Information
+- type: input
+  id: patch_source
+  attributes:
+  label: Patch Source
+  description: Link to the patch bundle you want to apply.
+  placeholder: https://
+  validations:
+  required: true
 
-<!-- Share any extra details, suggestions, or information related to the app or patch -->---
-
-Thank you for helping expand Patchify's app support!
+- type: textarea
+  id: additional_info
+  attributes:
+  label: Additional Information
+  description: Any extra details, suggestions, or information related to the app or patch.
+  placeholder: Additional details (optional)
+  validations:
+  required: false

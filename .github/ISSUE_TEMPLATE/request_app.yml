@@ -1,8 +1,10 @@
 name: New App Request
-description: Request support for a new application in Patchify
+description: Request support for a new application in Patchify.
 title: "[APP REQUEST] "
-labels: ["Request"]
-assignees: []
+labels:
+
+- new-app
+  assignees: []
 
 body:
 
@@ -36,7 +38,7 @@ body:
   id: additional_info
   attributes:
   label: Additional Information
-  description: Any extra details, suggestions, or information related to the app or patch.
-  placeholder: Additional details (optional)
+  description: Share any extra details, suggestions, or information related to the app or patch.
+  placeholder: Additional information (optional)
   validations:
   required: false
